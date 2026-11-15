@@ -553,7 +553,7 @@ const UTMBuilder = ({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+            <div className="space-y-6">
               {/* Schritt 1: UTM Medium */}
               <div>
                 <label className="field-label">1. UTM Medium (Kanal) *</label>
@@ -807,8 +807,8 @@ const UTMBuilder = ({
             formats={activeComponents.format}
           />
 
-          {/* 4. Detail-Parameter utm_term & Benutzerdefiniert */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* 4. Detail-Parameter utm_term & Benutzerdefiniert (untereinander) */}
+          <div className="space-y-8">
             <div className="section-panel">
               <label className="mb-0 text-base font-semibold">
                 4. UTM Term <span className="text-xs font-normal text-[var(--text-muted)]">(optional – Micro-Targeting)</span>

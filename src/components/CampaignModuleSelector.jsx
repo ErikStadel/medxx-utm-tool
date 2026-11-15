@@ -78,7 +78,7 @@ const CampaignModuleSelector = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div className="space-y-5">
         <div>
           <label className="field-label">1. Thema *</label>
           <select

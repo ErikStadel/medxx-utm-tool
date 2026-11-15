@@ -257,6 +257,12 @@ test('entfernt Looker Studio Check und TYPO3 Shortlink, ermöglicht Theme-Wechse
   expect(screen.queryByText(/TYPO3 Shortlink/i)).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /Thema anlegen/i })).not.toBeInTheDocument();
 
+  // Burgermenü ist immer vorhanden und öffnet die Navigation
+  const burgerBtn = screen.getByRole('button', { name: 'Menü' });
+  fireEvent.click(burgerBtn);
+  expect(screen.getByText('Navigation')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Gespeicherte Links/i })).toBeInTheDocument();
+
   // Bright Theme umschalten
   const themeBtn = screen.getByRole('button', { name: /Zum Bright Theme wechseln/i });
   fireEvent.click(themeBtn);

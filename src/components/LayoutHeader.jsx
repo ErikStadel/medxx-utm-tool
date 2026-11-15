@@ -40,44 +40,23 @@ const LayoutHeader = ({ title, user, onLogout }) => {
 
   return (
     <>
-      <header className="bg-[var(--card-background)] border-b border-[var(--border-color)] py-3.5 px-4 transition-colors">
+      <header className="bg-[var(--card-background)] border-b border-[var(--border-color)] py-4 px-4 transition-colors">
         <div className="container flex justify-between items-center gap-4">
-          <div className="flex items-center gap-6">
-            <Link
-              to="/"
-              className="text-lg sm:text-xl font-bold text-[var(--text-color)] hover:text-[var(--primary-color)] transition-colors whitespace-nowrap"
-            >
-              {title}
-            </Link>
-            <nav className="hidden lg:flex items-center gap-1.5">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const active = location.pathname === item.to;
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    className={`px-3 py-1.5 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-colors whitespace-nowrap ${
-                      active
-                        ? 'bg-[var(--primary-color)] text-white shadow-sm'
-                        : 'text-[var(--accent-color)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-color)]'
-                    }`}
-                  >
-                    <Icon size={15} />
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </nav>
-          </div>
-          <div className="flex items-center gap-2.5">
+          <Link
+            to="/"
+            className="text-xl sm:text-2xl font-bold text-[var(--text-color)] hover:text-[var(--primary-color)] transition-colors whitespace-nowrap"
+          >
+            {title}
+          </Link>
+
+          <div className="flex items-center gap-3">
             <span className="hidden sm:inline text-xs md:text-sm text-[var(--text-muted)]">
               {user.name} ({user.role})
             </span>
             <button
               type="button"
               onClick={toggleTheme}
-              className="icon flex items-center gap-1.5 text-xs px-2.5 py-1.5"
+              className="icon flex items-center gap-1.5 text-xs px-2.5 py-2"
               title={theme === 'dark' ? 'Zum Bright Theme wechseln' : 'Zum Dark Theme wechseln'}
               aria-label={theme === 'dark' ? 'Zum Bright Theme wechseln' : 'Zum Dark Theme wechseln'}
             >
@@ -96,7 +75,7 @@ const LayoutHeader = ({ title, user, onLogout }) => {
             <button
               type="button"
               onClick={() => setMenuOpen(!menuOpen)}
-              className="icon lg:hidden"
+              className="icon"
               title="Menü"
               aria-label="Menü"
             >
@@ -106,46 +85,67 @@ const LayoutHeader = ({ title, user, onLogout }) => {
         </div>
       </header>
 
-      <div className={`menu ${menuOpen ? 'menu-open' : ''}`}>
-        <button
-          type="button"
+      {menuOpen && (
+        <div
+          className="fixed inset-0 bg-black/40 backdrop-blur-[1px] z-20"
           onClick={() => setMenuOpen(false)}
-          className="icon absolute top-4 right-4"
-          aria-label="Menü schließen"
-        >
-          <X size={20} />
-        </button>
-        <div className="mt-16 px-2 space-y-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              onClick={() => setMenuOpen(false)}
-              className="menu-item rounded-lg"
+          aria-hidden="true"
+        />
+      )}
+
+      <div className={`menu ${menuOpen ? 'menu-open' : ''}`}>
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--border-color)]">
+          <span className="text-sm font-semibold text-[var(--text-muted)]">Navigation</span>
+          <button
+            type="button"
+            onClick={() => setMenuOpen(false)}
+            className="icon"
+            aria-label="Menü schließen"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="p-3 space-y-1.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = location.pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={() => setMenuOpen(false)}
+                className={`menu-item rounded-lg flex items-center gap-3 ${
+                  active ? 'bg-[var(--primary-color)] text-white hover:bg-[var(--primary-hover)]' : ''
+                }`}
+              >
+                <Icon size={17} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+
+          <div className="pt-3 mt-3 border-t border-[var(--border-color)] space-y-1.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="menu-item rounded-lg text-left w-full flex items-center gap-3"
             >
-              {item.label}
-            </Link>
-          ))}
-          <button
-            type="button"
-            onClick={() => {
-              toggleTheme();
-            }}
-            className="menu-item rounded-lg text-left w-full flex items-center gap-2"
-          >
-            {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
-            {theme === 'dark' ? 'Bright Theme aktivieren' : 'Dark Theme aktivieren'}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMenuOpen(false);
-              onLogout();
-            }}
-            className="menu-item rounded-lg text-left text-[var(--error-color)] w-full mt-4 flex items-center gap-2"
-          >
-            <LogOut size={17} /> Abmelden
-          </button>
+              {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              <span>{theme === 'dark' ? 'Bright Theme aktivieren' : 'Dark Theme aktivieren'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onLogout();
+              }}
+              className="menu-item rounded-lg text-left text-[var(--error-color)] w-full flex items-center gap-3"
+            >
+              <LogOut size={17} />
+              <span>Abmelden</span>
+            </button>
+          </div>
         </div>
       </div>
     </>

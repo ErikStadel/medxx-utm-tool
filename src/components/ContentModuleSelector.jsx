@@ -33,7 +33,7 @@ const ContentModuleSelector = ({
         )}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div className="space-y-5">
         <div>
           <label className="field-label">1. Angle (Werbebotschaft)</label>
           <select value={angle} onChange={(e) => onChangePart('angle', e.target.value)}>

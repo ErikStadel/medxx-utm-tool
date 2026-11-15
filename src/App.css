@@ -143,7 +143,7 @@
     @apply mt-8 pb-12 relative z-10;
   }
   .section-panel {
-    @apply p-5 sm:p-6 rounded-xl bg-[var(--section-background)] border border-[var(--border-color)] space-y-5;
+    @apply p-6 sm:p-7 rounded-xl bg-[var(--section-background)] border border-[var(--border-color)] space-y-6;
   }
   .subpanel {
     @apply p-4 rounded-xl bg-[var(--subpanel-background)] border border-[var(--border-strong)] space-y-3;
@@ -173,7 +173,7 @@ body {
 }
 
 .container {
-  @apply max-w-6xl mx-auto px-4 sm:px-6 lg:px-8;
+  @apply max-w-4xl mx-auto px-4 sm:px-6 lg:px-8;
 }
 
 .card {
