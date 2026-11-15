@@ -11,7 +11,8 @@ import {
 } from '../utils/utmValidation';
 
 const COMPONENT_TABS = [
-  { key: 'partner_event', label: 'Partner & Messen' },
+  { key: 'partner', label: 'Service-Partner' },
+  { key: 'event', label: 'Messen & Events' },
   { key: 'sources_admin', label: 'Sources & Fachportale' },
   { key: 'topic', label: 'Themen (Campaign)' },
   { key: 'audience', label: 'Zielgruppen (Campaign)' },
@@ -29,7 +30,7 @@ const TaxonomyManager = ({
   onLogout,
 }) => {
   const isAdmin = user?.role === 'admin';
-  const [activeTab, setActiveTab] = useState('partner_event');
+  const [activeTab, setActiveTab] = useState('partner');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [isSaving, setIsSaving] = useState(false);
@@ -39,7 +40,7 @@ const TaxonomyManager = ({
   const [sourceLabel, setSourceLabel] = useState('');
   const [sourceSlug, setSourceSlug] = useState('');
   const [slugEdited, setSlugEdited] = useState(false);
-  const [usePrefix, setUsePrefix] = useState(false);
+  const [useMessePrefix, setUseMessePrefix] = useState(false);
   const [defaultMedium, setDefaultMedium] = useState('offline');
   const [listSearch, setListSearch] = useState('');
 
@@ -54,14 +55,16 @@ const TaxonomyManager = ({
     setCompSlug('');
     setCompDescription('');
     setListSearch('');
-    if (tabKey === 'partner_event') {
+    setUseMessePrefix(false);
+    if (tabKey === 'partner') {
       setSourceCategory('partner');
       setDefaultMedium('offline');
-      setUsePrefix(false);
+    } else if (tabKey === 'event') {
+      setSourceCategory('event');
+      setDefaultMedium('event');
     } else if (tabKey === 'sources_admin') {
       setSourceCategory('publisher');
       setDefaultMedium('advertorial');
-      setUsePrefix(false);
     }
     setSourceLabel('');
     setSourceSlug('');
@@ -71,7 +74,8 @@ const TaxonomyManager = ({
   const handleSourceLabelChange = (val) => {
     setSourceLabel(val);
     if (!slugEdited) {
-      setSourceSlug(buildSourceSlug(val, sourceCategory, usePrefix));
+      const applyPrefix = activeTab === 'event' ? useMessePrefix : false;
+      setSourceSlug(buildSourceSlug(val, sourceCategory, applyPrefix));
     }
   };
 
@@ -244,11 +248,13 @@ const TaxonomyManager = ({
   const displayedSources = useMemo(() => {
     const q = listSearch.trim().toLowerCase();
     const base =
-      activeTab === 'partner_event'
-        ? sources.filter((s) => s.category === 'partner' || s.category === 'event')
-        : activeTab === 'sources_admin'
-          ? sources.filter((s) => !['partner', 'event'].includes(s.category))
-          : [];
+      activeTab === 'partner'
+        ? sources.filter((s) => s.category === 'partner')
+        : activeTab === 'event'
+          ? sources.filter((s) => s.category === 'event')
+          : activeTab === 'sources_admin'
+            ? sources.filter((s) => !['partner', 'event'].includes(s.category))
+            : [];
     if (!q) return base;
     return base.filter(
       (s) => s.slug.toLowerCase().includes(q) || s.label.toLowerCase().includes(q)
@@ -262,9 +268,10 @@ const TaxonomyManager = ({
     return components.filter((c) => c.component_type === activeTab);
   }, [components, activeTab]);
 
-  const isSourceTab = activeTab === 'partner_event' || activeTab === 'sources_admin';
+  const isSourceTab = activeTab === 'partner' || activeTab === 'event' || activeTab === 'sources_admin';
   const canCreateOnTab =
-    activeTab === 'partner_event' ||
+    activeTab === 'partner' ||
+    activeTab === 'event' ||
     (isAdmin && ['sources_admin', 'topic', 'audience', 'angle', 'format'].includes(activeTab));
 
   return (
@@ -277,8 +284,8 @@ const TaxonomyManager = ({
             <h2 className="mb-1">Neon-Katalog verwalten</h2>
             <p className="text-sm text-[var(--text-muted)] mb-0">
               {isAdmin
-                ? 'Als Admin kannst du Partner, Messen, Sources, Themen sowie alle modularen Bausteine verwalten.'
-                : 'Standard-Nutzer können hier neue Partner und Messen anlegen. Alle übrigen Bausteine werden von Admins gepflegt.'}
+                ? 'Als Admin kannst du Service-Partner, Messen & Events, Sources, Themen sowie alle modularen Bausteine verwalten.'
+                : 'Standard-Nutzer können hier neue Service-Partner sowie Messen & Events anlegen. Alle übrigen Bausteine werden von Admins gepflegt.'}
             </p>
           </div>
 
@@ -317,49 +324,60 @@ const TaxonomyManager = ({
             isSourceTab ? (
               <form onSubmit={handleCreateSource} className="section-panel">
                 <h3 className="m-0">
-                  {activeTab === 'partner_event' ? 'Neuen Partner oder Messe anlegen' : 'Neue Source anlegen (Admin)'}
+                  {activeTab === 'partner'
+                    ? 'Neuen Service-Partner anlegen'
+                    : activeTab === 'event'
+                      ? 'Neue Messe / Event anlegen'
+                      : 'Neue Source anlegen (Admin)'}
                 </h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                <div className="space-y-4">
+                  {activeTab === 'sources_admin' && (
+                    <div>
+                      <label className="field-label">Kategorie</label>
+                      <select
+                        value={sourceCategory}
+                        onChange={(e) => {
+                          const cat = e.target.value;
+                          setSourceCategory(cat);
+                          setSlugEdited(false);
+                          setSourceSlug(buildSourceSlug(sourceLabel, cat, false));
+                          if (cat === 'publisher') setDefaultMedium('advertorial');
+                          else if (cat === 'offline' || cat === 'location') setDefaultMedium('offline');
+                        }}
+                      >
+                        <option value="publisher">Fachportal / Publisher</option>
+                        <option value="digital">Digital</option>
+                        <option value="offline">Offline / Print</option>
+                        <option value="location">Standort / Niederlassung</option>
+                      </select>
+                    </div>
+                  )}
+
                   <div>
-                    <label className="field-label">Kategorie</label>
-                    <select
-                      value={sourceCategory}
-                      onChange={(e) => {
-                        const cat = e.target.value;
-                        setSourceCategory(cat);
-                        setSlugEdited(false);
-                        setSourceSlug(buildSourceSlug(sourceLabel, cat, usePrefix));
-                        if (cat === 'partner') setDefaultMedium('offline');
-                        else if (cat === 'event') setDefaultMedium('event');
-                        else if (cat === 'publisher') setDefaultMedium('advertorial');
-                      }}
-                    >
-                      {activeTab === 'partner_event' ? (
-                        <>
-                          <option value="partner">Service-Partner</option>
-                          <option value="event">Messe / Event</option>
-                        </>
-                      ) : (
-                        <>
-                          <option value="publisher">Fachportal / Publisher</option>
-                          <option value="digital">Digital</option>
-                          <option value="offline">Offline / Print</option>
-                          <option value="location">Standort / Niederlassung</option>
-                        </>
-                      )}
-                    </select>
-                  </div>
-                  <div>
-                    <label className="field-label">Anzeigename</label>
+                    <label className="field-label">
+                      {activeTab === 'partner'
+                        ? 'Partner-Name'
+                        : activeTab === 'event'
+                          ? 'Messe / Event-Name'
+                          : 'Anzeigename'}
+                    </label>
                     <input
                       type="text"
                       value={sourceLabel}
                       onChange={(e) => handleSourceLabelChange(e.target.value)}
-                      placeholder={sourceCategory === 'partner' ? 'z. B. Praxis-IT Müller' : 'z. B. Messe Stuttgart'}
+                      placeholder={
+                        activeTab === 'partner'
+                          ? 'z. B. Praxis-IT Müller GmbH'
+                          : activeTab === 'event'
+                            ? 'z. B. Messe Stuttgart oder interbiologica'
+                            : 'z. B. Deutsches Ärzteblatt'
+                      }
                     />
                   </div>
+
                   <div>
-                    <label className="field-label">UTM-Slug (normalisiert)</label>
+                    <label className="field-label">UTM-Slug / Tracking-ID (normalisiert)</label>
                     <input
                       type="text"
                       value={sourceSlug}
@@ -371,12 +389,16 @@ const TaxonomyManager = ({
                         );
                       }}
                       className="font-mono text-sm"
-                      placeholder="z. B. partner-mueller"
+                      placeholder={
+                        activeTab === 'partner'
+                          ? 'z. B. praxis-it-mueller'
+                          : activeTab === 'event'
+                            ? 'z. B. messe-stuttgart'
+                            : 'z. B. aerzteblatt'
+                      }
                     />
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
                   <div>
                     <label className="field-label">Standard-Medium</label>
                     <select value={defaultMedium} onChange={(e) => setDefaultMedium(e.target.value)}>
@@ -388,20 +410,21 @@ const TaxonomyManager = ({
                       ))}
                     </select>
                   </div>
-                  <div className="flex items-center justify-between gap-3">
-                    {activeTab === 'partner_event' && (
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    {activeTab === 'event' && (
                       <label className="flex items-center gap-2 text-xs mb-0 cursor-pointer">
                         <input
                           type="checkbox"
                           className="w-auto"
-                          checked={usePrefix}
+                          checked={useMessePrefix}
                           onChange={(e) => {
-                            setUsePrefix(e.target.checked);
+                            setUseMessePrefix(e.target.checked);
                             setSlugEdited(false);
-                            setSourceSlug(buildSourceSlug(sourceLabel, sourceCategory, e.target.checked));
+                            setSourceSlug(buildSourceSlug(sourceLabel, 'event', e.target.checked));
                           }}
                         />
-                        Prefix ({sourceCategory === 'partner' ? 'partner-' : 'messe-'})
+                        Automatisches Prefix (messe-)
                       </label>
                     )}
                     <button type="submit" className="primary flex items-center gap-1.5 ml-auto" disabled={isSaving || !sourceSlug}>
@@ -413,7 +436,7 @@ const TaxonomyManager = ({
             ) : (
               <form onSubmit={handleCreateComponent} className="section-panel">
                 <h3 className="m-0">Neuen Baustein anlegen ({activeTab})</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div className="space-y-4">
                   <div>
                     <label className="field-label">Slug (wird automatisch normalisiert)</label>
                     <input
@@ -433,7 +456,7 @@ const TaxonomyManager = ({
                       placeholder="z. B. Regulatorik-Kampagne 2027"
                     />
                   </div>
-                  <div>
+                  <div className="flex justify-end">
                     <button type="submit" className="primary flex items-center gap-1.5" disabled={isSaving || !compSlug}>
                       <Plus size={16} /> Baustein speichern
                     </button>
@@ -456,7 +479,13 @@ const TaxonomyManager = ({
                 type="text"
                 value={listSearch}
                 onChange={(e) => setListSearch(e.target.value)}
-                placeholder="Liste durchsuchen (Name oder Tracking-ID)..."
+                placeholder={
+                  activeTab === 'partner'
+                    ? 'Service-Partner durchsuchen (Name oder Tracking-ID)...'
+                    : activeTab === 'event'
+                      ? 'Messen & Events durchsuchen...'
+                      : 'Liste durchsuchen (Name oder Tracking-ID)...'
+                }
                 className="w-full pl-10"
               />
               <Search size={16} className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-[var(--text-muted)]" />

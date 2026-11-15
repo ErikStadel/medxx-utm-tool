@@ -120,6 +120,9 @@ const QuickAddSourceModal = ({
                 const nextCat = e.target.value;
                 setCategory(nextCat);
                 setSlugManuallyEdited(false);
+                if (nextCat !== 'event') {
+                  setUsePrefix(false);
+                }
                 if (nextCat === 'partner' || nextCat === 'location') setDefaultMedium('offline');
                 else if (nextCat === 'event') setDefaultMedium('event');
                 else if (nextCat === 'publisher') setDefaultMedium('advertorial');
@@ -156,7 +159,7 @@ const QuickAddSourceModal = ({
             />
           </div>
 
-          {(category === 'partner' || category === 'event') && (
+          {category === 'event' && (
             <label className="flex items-center gap-2 text-sm cursor-pointer">
               <input
                 type="checkbox"
@@ -167,7 +170,7 @@ const QuickAddSourceModal = ({
                   setSlugManuallyEdited(false);
                 }}
               />
-              Automatisches Prefix verwenden ({category === 'partner' ? 'partner-' : 'messe-'})
+              Automatisches Prefix verwenden (messe-)
             </label>
           )}
 
